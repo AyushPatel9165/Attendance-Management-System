@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records</title>
+    <link rel="stylesheet" href="{% static 'css/record1.css' %}"> 
+    <style>
+        .back-button {
+            margin-top: 20px;
+        }
+
+        .back-button button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-button button:hover {
+            background-color: #0056b3;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.85rem;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-filter {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            background: #64748b;
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-ontime { background: #dcfce7; color: #166534; }
+        .badge-late { background: #fee2e2; color: #991b1b; }
+        .badge-full { background: #dbeafe; color: #1e40af; }
+        .badge-half { background: #fef3c7; color: #92400e; }
+        .badge-short { background: #f3f4f6; color: #374151; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Attendance Records</h1>
+        </header>
+        
+        <section class="record-table">
+            {% if messages %}
+            <ul>
+                {% for message in messages %}
+                <li style="color:rgb(0, 0, 0); margin-bottom: 5px;">
+                    {{ message }}
+                </li>
+                {% endfor %}
+            </ul> 
+            {% endif %}
+
+            <form method="get" class="filter-bar">
+                <div class="filter-group">
+                    <label for="start_date">From Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+                </div>
+                <div class="filter-group">
+                    <label for="end_date">To Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+                </div>
+                <div class="filter-group">
+                    <label for="q">Search Name / ID</label>
+                    <input type="text" id="q" name="q" placeholder="e.g. EMP-1 or Rahul" value="{{ filters.q }}">
+                </div>
+                {% if employees %}
+                <div class="filter-group">
+                    <label for="employee">Employee</label>
+                    <select id="employee" name="employee">
+                        <option value="">All Employees</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.pk }}" {% if filters.employee == emp.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ emp.employee_id }} - {{ emp.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="filter-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="On Time" {% if filters.status == "On Time" %}selected{% endif %}>On Time</option>
+                        <option value="Late" {% if filters.status == "Late" %}selected{% endif %}>Late</option>
+                        <option value="Full Day" {% if filters.status == "Full Day" %}selected{% endif %}>Full Day</option>
+                        <option value="Half Day" {% if filters.status == "Half Day" %}selected{% endif %}>Half Day</option>
+                        <option value="In Progress" {% if filters.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-filter">Filter</button>
+                    <a href="{% url 'record' %}" class="btn-reset">Reset</a>
+                </div>
+            </form>
+
+            <p>
+                <a href="{% url 'export_records' %}{% if query_string %}?{{ query_string }}{% endif %}">
+                    Download Excel report
+                </a>
+            </p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Date</th>
+                        <th>In Time</th>
+                        <th>Out Time</th>
+                        <th>Duration</th>
+                        <th>Punctuality</th>
+                        <th>Work Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.employee_id }}</td>
+                        <td>{{ record.name }}</td>
+                        <td>{{ record.date }}</td>
+                        <td>{{ record.in_time }}</td>
+                        <td>{{ record.out_time }}</td>
+                        <td>{{ record.duration }}</td>
+                        <td>
+                            <span class="badge {% if record.is_late %}badge-late{% else %}badge-ontime{% endif %}">
+                                {{ record.punctuality }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if record.work_status == 'Full Day' %}badge-full{% elif record.work_status == 'Half Day' %}badge-half{% else %}badge-short{% endif %}">
+                                {{ record.work_status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8">No attendance records yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- 🔙 BACK BUTTON -->
+            <div class="back-button">
+                <a href="{% url 'index' %}">
+                    <button>⬅ Back to Home</button>
+                </a>
+            </div>
+        </section>
+        
+        <footer>
+            <p>&copy; {% now "Y" %} Ayush Patel — Attendance Tracker</p>
+        </footer>
+    </div>
+</body>
+</html>

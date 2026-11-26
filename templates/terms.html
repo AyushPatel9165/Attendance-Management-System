@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service — FaceDesk</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 32px 16px;
+            line-height: 1.7;
+        }
+        .terms-card {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px 36px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .terms-header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        .terms-header h1 {
+            margin: 0 0 6px 0;
+            color: #0f172a;
+            font-size: 1.85rem;
+        }
+        .terms-meta {
+            color: #64748b;
+            font-size: 0.92rem;
+            margin: 0;
+        }
+        h2 {
+            color: #1d4ed8;
+            font-size: 1.15rem;
+            margin-top: 22px;
+            margin-bottom: 8px;
+        }
+        ul {
+            margin: 8px 0 14px 20px;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 6px;
+        }
+        .actions {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .btn-secondary {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="terms-card">
+        <div class="terms-header">
+            <h1>Terms of Service — FaceDesk</h1>
+            <p class="terms-meta">Last Updated: {% now "Y" %} | Maintained by Ayush Patel</p>
+        </div>
+
+        <h2>1. Acceptance of Terms</h2>
+        <ul>
+            <li>By registering or using FaceDesk, companies and employees agree to these Terms of Service.</li>
+        </ul>
+
+        <h2>2. Authorized Use</h2>
+        <ul>
+            <li>Access is limited to registered company administrators and their authorized employees.</li>
+            <li>Proxy attendance (using photos, videos, or another person's likeness) is strictly prohibited.</li>
+        </ul>
+
+        <h2>3. Account Security</h2>
+        <ul>
+            <li>Users are responsible for keeping their login credentials confidential and using the Password Reset feature if needed.</li>
+        </ul>
+
+        <h2>4. Company Administrator Responsibilities</h2>
+        <ul>
+            <li>Companies must obtain employee consent before uploading facial images for attendance tracking.</li>
+            <li>Shift rules, grace minutes, and leave approvals are managed by each company's administrator.</li>
+        </ul>
+
+        <h2>5. Accuracy &amp; Availability</h2>
+        <ul>
+            <li>Face recognition depends on lighting, camera quality, and liveness checks. If recognition fails, administrators should review attendance records manually.</li>
+        </ul>
+
+        <h2>6. Updates to Terms</h2>
+        <ul>
+            <li>These terms may be updated as new features are added to FaceDesk.</li>
+        </ul>
+
+        <div class="actions">
+            <a href="{% url 'index' %}" class="btn">Back to Dashboard</a>
+            <a href="{% url 'privacy_policy' %}" class="btn btn-secondary">View Privacy Policy</a>
+        </div>
+    </div>
+</body>
+</html>

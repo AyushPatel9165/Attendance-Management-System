@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Face Images</title>
+    <link rel="stylesheet" href="{% static 'css/show.folder.css' %}">
+</head>
+<body>
+    <h1>Employee Face Images</h1>
+    {% if messages %}
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    {% endif %}
+    <div class="gallery-container">
+        {% for employee in employees %}
+            <div class="gallery-item">
+                <img src="{{ employee.face_image.url }}" alt="Face image for {{ employee.name }}">
+                <p>{{ employee.name }} ({{ employee.employee_id }})</p>
+                <form method="post" action="{% url 'delete_image' employee.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="delete-button">Delete</button>
+                </form>
+            </div>
+        {% empty %}
+            <p>No employee face images have been registered yet.</p>
+        {% endfor %}
+    </div>
+    <p><a href="{% url 'add_face' %}">Add or update a face image</a></p>
+    <p><a href="{% url 'index' %}">Back to home</a></p>
+</body>
+</html>

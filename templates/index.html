@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance System</title>
+    <link rel="stylesheet" href="{% static 'css/_index.css' %}">
+    <style>
+        .navbar {
+            padding: 0.7rem 1.5rem;
+        }
+        .navbar-container {
+            max-width: 1380px;
+            gap: 16px;
+        }
+        .navbar-logo {
+            flex-shrink: 0;
+            font-size: 1.5rem;
+            white-space: nowrap;
+        }
+        .navbar-menu {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .nav-link {
+            white-space: nowrap;
+            padding: 0.45rem 0.75rem;
+            font-size: 0.92rem;
+            display: inline-block;
+        }
+        .dashboard-section {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .dashboard-heading h2 {
+            margin: 0;
+            color: #1f2937;
+        }
+        .shift-pill {
+            background: #eef2ff;
+            color: #3730a3;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #2563eb;
+        }
+        .stat-card.warn { border-left-color: #d97706; }
+        .stat-card.success { border-left-color: #16a34a; }
+        .stat-card.purple { border-left-color: #7c3aed; }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .stat-sub {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .trend-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .trend-card h3 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            color: #1f2937;
+        }
+        .trend-bars {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            align-items: end;
+            min-height: 175px;
+            padding-top: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .trend-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+        .trend-bar-wrap {
+            width: 100%;
+            max-width: 42px;
+            height: 110px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .trend-bar {
+            width: 100%;
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+            border-radius: 6px 6px 0 0;
+            min-height: 4px;
+            transition: height 0.2s ease;
+        }
+        .trend-count {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .trend-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+    </style>
+
+</head>
+<body>
+    
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="navbar-logo">
+                <img src="{% static 'images/face2.jpg' %}" alt="Logo" class="logo">
+                 FaceDesk
+            </a>
+
+            <ul class="navbar-menu">
+                <li><a href="{% url 'index' %}" class="nav-link">Home</a></li>
+                <li><a href="{% url 'record' %}" class="nav-link">Record</a></li>
+                <li><a href="{% url 'export_records' %}" class="nav-link">Export Excel</a></li>
+                <li><a href="{% url 'leave_list' %}" class="nav-link">Leaves</a></li>
+                <li><a href="{% url 'profile' %}" class="nav-link">Profile</a></li>
+                <li><a href="{% url 'select_camera' %}" class="nav-link">Settings</a></li>
+                {% if request.session.company_id %}
+                <li><a href="{% url 'shift_rules' %}" class="nav-link">Shift Rules</a></li>
+                <li><a href="{% url 'add_face' %}" class="nav-link">Add Employee</a></li>
+                     <li><a href="{% url 'employee_register' %}" class="nav-link">Employee Registration</a></li> 
+                {% endif %}
+
+                
+                <li><a href="{% url 'company_logout' %}" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="content">
+        <section class="hero">
+            <h1>Welcome to the FaceDesk</h1>
+            <p>Streamline your attendance process with our advanced system.</p>
+            <a href="{% url 'face_recognition' %}" class="cta-button">Get Started</a>
+            <a href="{% url 'browser_camera' %}" class="cta-button" style="background:#0f766e; margin-left:10px;">Web Camera (WebRTC)</a>
+        </section>
+
+        {% if analytics %}
+        <section class="dashboard-section">
+            <div class="dashboard-heading">
+                <h2>Attendance Dashboard (Last 30 Days)</h2>
+                <span class="shift-pill">
+                    Shift: {{ analytics.shift_start }} (+{{ analytics.grace_minutes }}m grace)
+                </span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Present Today</div>
+                    <div class="stat-value">
+                        {{ analytics.today_present }}{% if request.session.company_id %} / {{ analytics.total_employees }}{% endif %}
+                    </div>
+                    <div class="stat-sub">On time: {{ analytics.today_on_time }}</div>
+                </div>
+                <div class="stat-card warn">
+                    <div class="stat-label">Late Today</div>
+                    <div class="stat-value">{{ analytics.today_late }}</div>
+                    <div class="stat-sub">30-day late: {{ analytics.late_count }}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">On-Time Rate</div>
+                    <div class="stat-value">{{ analytics.on_time_rate }}%</div>
+                    <div class="stat-sub">{{ analytics.on_time_count }} / {{ analytics.total_records }} check-ins</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-label">Avg Working Hours</div>
+                    <div class="stat-value">{{ analytics.avg_hours }}h</div>
+                    <div class="stat-sub">Full: {{ analytics.full_day_count }} | Half: {{ analytics.half_day_count }}</div>
+                </div>
+                <div class="stat-card warn">
+                    <div class="stat-label">Pending Leaves</div>
+                    <div class="stat-value">{{ analytics.pending_leaves }}</div>
+                    <div class="stat-sub"><a href="{% url 'leave_list' %}">Manage Leaves</a></div>
+                </div>
+            </div>
+
+            <div class="trend-card">
+                <h3>Last 7 Days Check-Ins</h3>
+                <div class="trend-bars">
+                    {% for day in analytics.trend %}
+                    <div class="trend-col">
+                        <div class="trend-count">{{ day.present }}</div>
+                        <div class="trend-bar-wrap">
+                            <div class="trend-bar" style="height: {{ day.height_pct }}%;" title="{{ day.date }}: {{ day.present }} present ({{ day.late }} late)"></div>
+                        </div>
+                        <div class="trend-label">{{ day.label }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="features">
+            <div class="feature-item">
+                <i class="fas fa-check-circle feature-icon"></i>
+                <h2>Automated Attendance</h2>
+                <p>Track attendance accurately using facial recognition technology.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-user-graduate feature-icon"></i>
+                <h2>Employee Management</h2>
+                <p>Easily manage employee profiles and attendance records.</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-file-alt feature-icon"></i>
+                <h2>Detailed Reports</h2>
+                <p>Generate and export comprehensive attendance reports.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; {% now "Y" %} Ayush Patel — Employee Attendance System. All rights reserved.</p>
+            <ul class="footer-links">
+                <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                <li><a href="{% url 'terms' %}">Terms of Service</a></li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

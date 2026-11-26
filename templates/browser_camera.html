@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser Camera Attendance (WebRTC)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+        h1 { margin-top: 0; }
+        video {
+            width: 100%;
+            max-width: 560px;
+            border-radius: 10px;
+            background: #000;
+            border: 2px solid #334155;
+        }
+        .controls {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary { background: #475569; }
+        .status-box {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #334155;
+            min-height: 22px;
+        }
+        .status-ok { background: #14532d; color: #dcfce7; }
+        .status-err { background: #7f1d1d; color: #fee2e2; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Browser Camera Attendance</h1>
+        <p>Blink or slightly move your head when clicking capture for liveness verification.</p>
+
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+
+        <div class="controls">
+            <button id="captureBtn" class="btn">Capture &amp; Mark Attendance</button>
+            <a href="{% url 'index' %}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+
+        <div id="statusBox" class="status-box">Starting camera...</div>
+    </div>
+
+    <script>
+        const video = document.getElementById("webcam");
+        const canvas = document.getElementById("canvas");
+        const captureBtn = document.getElementById("captureBtn");
+        const statusBox = document.getElementById("statusBox");
+        const csrfToken = "{{ csrf_token }}";
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                statusBox.textContent = "Camera ready.";
+            } catch (err) {
+                statusBox.className = "status-box status-err";
+                statusBox.textContent = "Could not access browser camera: " + err.message;
+                captureBtn.disabled = true;
+            }
+        }
+
+        function grabFrame() {
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL("image/jpeg", 0.9);
+        }
+
+        captureBtn.addEventListener("click", async () => {
+            captureBtn.disabled = true;
+            statusBox.className = "status-box";
+            statusBox.textContent = "Verifying liveness (please blink or move slightly)...";
+
+            const frame1 = grabFrame();
+            await new Promise((r) => setTimeout(r, 450));
+            const frame2 = grabFrame();
+
+            const body = new URLSearchParams();
+            body.append("frame_1", frame1);
+            body.append("frame_2", frame2);
+            body.append("require_liveness", "true");
+
+            try {
+                const resp = await fetch("{% url 'browser_attendance_api' %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: body.toString(),
+                });
+                const data = await resp.json();
+                statusBox.className = data.ok ? "status-box status-ok" : "status-box status-err";
+                statusBox.textContent = data.message || "Done.";
+            } catch (err) {
+                statusBox.className = "status-box status-err";
+                statusBox.textContent = "Request failed: " + err.message;
+            } finally {
+                captureBtn.disabled = false;
+            }
+        });
+
+        startCamera();
+    </script>
+</body>
+</html>
