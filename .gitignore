@@ -1,4 +1,10 @@
 venv/
+.venv/
+.env
+.env.*
+!.env.example
+.vscode/
+pyrightconfig.json
 __pycache__/
 *.py[cod]
 *.sqlite3
@@ -6,5 +12,6 @@ db.sqlite3
 logs/
 staticfiles/
 faces/
-.env
 *.log
+.DS_Store
+Thumbs.db

@@ -48,6 +48,7 @@ pandas==2.2.3
 phonenumbers==9.0.2
 pillow==11.0.0
 platformdirs==4.3.6
+python-dotenv==1.0.1
 prompt_toolkit==3.0.51
 propcache==0.2.1
 PyAutoGUI==0.9.54

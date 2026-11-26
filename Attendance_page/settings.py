@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 import os
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # LOGIN_URL = '/accounts/login/'  # Or your custom login URL
 # LOGIN_REDIRECT_URL = '/add_face/'  # Where to redirect users after login
@@ -21,6 +22,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 MEDIA_URL = "/media/"
