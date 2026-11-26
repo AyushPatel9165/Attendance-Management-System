@@ -373,7 +373,10 @@ class AttendanceWorkflowTests(TestCase):
         response = self.client.get(reverse("export_records"))
         self.assertEqual(response.status_code, 200)
         workbook = load_workbook(BytesIO(response.content), read_only=True)
-        rows = list(workbook.active.values)
+        worksheet = workbook.active
+        if worksheet is None:
+            self.fail("Export workbook does not contain an active worksheet.")
+        rows = list(worksheet.values)
         self.assertEqual(
             rows[0],
             ("Employee ID", "Name", "Date", "In Time", "Out Time", "Duration"),
@@ -465,8 +468,12 @@ class AttendanceWorkflowTests(TestCase):
                 self.assertEqual(result, "sent")
                 email_class.return_value.attach.assert_called_once()
                 attachment = email_class.return_value.attach.call_args.args[1]
+                workbook = load_workbook(BytesIO(attachment), read_only=True)
+                worksheet = workbook.active
+                if worksheet is None:
+                    self.fail("Monthly report does not contain an active worksheet.")
                 report_rows = list(
-                    load_workbook(BytesIO(attachment), read_only=True).active.values
+                    worksheet.values
                 )
                 self.assertEqual(len(report_rows), 2)
                 self.assertNotIn("Other Employee", str(report_rows))
